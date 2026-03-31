@@ -8,6 +8,7 @@ initialiseConfig();
 
 import paths from './utils/paths';
 import logger from './utils/logger';
+import { basicAuthMiddleware } from './middleware/basicAuthMiddleware';
 import { handleUpgrade } from './routes/wsRouter';
 import mainRouter from './routes/mainRouter';
 import comfyUIRouter from './routes/comfyUIRouter';
@@ -22,6 +23,8 @@ const server = http.createServer(app);
 
 app.set('view engine', 'ejs');
 app.set('views', paths.views);
+
+app.use(basicAuthMiddleware);
 
 app.use('/', mainRouter);
 app.use('/comfyui', comfyUIRouter);

@@ -3,6 +3,7 @@ import { IncomingMessage } from 'http';
 import { Socket } from 'net';
 import { generateImage } from '../utils/comfyAPIUtils';
 import logger from '../utils/logger';
+import { validateBasicAuth } from '../middleware/basicAuthMiddleware';
 
 const wss = new WebSocket.Server({ noServer: true });
 
@@ -14,12 +15,18 @@ wss.on('connection', (ws) => {
 });
 
 const handleUpgrade = (request: IncomingMessage, socket: Socket, head: Buffer) => {
+    if (!validateBasicAuth(request.headers.authorization)) {
+        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+        socket.destroy();
+        return;
+    }
+
     if (!request.url) {
         logger.warn('No url property in WebSocket request.');
         socket.destroy();
         return;
     }
-    
+
     const pathname = new URL(request.url, `http://${request.headers.host}`).pathname;
 
     if (pathname === '/ws') {

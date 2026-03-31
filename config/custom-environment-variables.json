@@ -1,0 +1,11 @@
+{
+    "app_port": "APP_PORT",
+    "comfyui_url": "COMFYUI_URL",
+    "comfyui_ws_url": "COMFYUI_WS_URL",
+    "output_dir": "OUTPUT_DIR",
+    "auth": {
+        "enabled": "AUTH_ENABLED",
+        "username": "AUTH_USERNAME",
+        "password": "AUTH_PASSWORD"
+    }
+}

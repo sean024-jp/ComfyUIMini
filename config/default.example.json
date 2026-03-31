@@ -9,6 +9,11 @@
     },
     "auto_convert_comfyui_workflows": true,
     "output_dir": "path/to/comfyui/output/folder",
+    "auth": {
+        "enabled": false,
+        "username": "",
+        "password": ""
+    },
     "developer": {
         "min_comfyui_version": "v0.2.2-50-7183fd1"
     }
