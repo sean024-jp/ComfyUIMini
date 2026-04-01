@@ -2,6 +2,7 @@
 // External dependencies
 import {
     FinishGenerationMessage,
+    OutputMediaItem,
     PreviewMessage,
     ProgressMessage,
     TotalImagesMessage,
@@ -569,11 +570,16 @@ function addItemToPreviousOutputsList(imageUrl: string) {
     sessionStorage.setItem('previousOutputs', JSON.stringify(parsedPreviousOutputs));
 }
 
-function addItemToPreviousOutputsListElem(imageUrl: string) {
+function addItemToPreviousOutputsListElem(mediaUrl: string) {
+    const isVideo = /\.(mp4|webm|gif|avi|mov)(\?|$)/i.test(mediaUrl);
+    const innerContent = isVideo
+        ? `<video src="${mediaUrl}" class="previous-output-video" muted loop loading="lazy"></video>`
+        : `<img src="${mediaUrl}" alt="Previously generated image" class="previous-output-img" loading="lazy">`;
+
     elements.previousOutputsList.innerHTML =
         `
-        <a href="${imageUrl}" target="_blank" class="previous-output-item">
-            <img src="${imageUrl}" alt="Previously generated image" class="previous-output-img" loading="lazy">
+        <a href="${mediaUrl}" target="_blank" class="previous-output-item">
+            ${innerContent}
         </a>
     ` + elements.previousOutputsList.innerHTML;
 }
@@ -585,15 +591,18 @@ function finishGeneration(messageData: FinishGenerationMessage) {
     // ---
     elements.cancelRunButton.classList.add('disabled');
 
-    const allImageUrls = Object.values(messageData).map((item) => item[0]);
+    const allMediaItems: OutputMediaItem[] = Object.values(messageData).flatMap((items) => items);
 
-    allImageUrls.forEach((url) => addItemToPreviousOutputsList(url));
+    allMediaItems.forEach((item) => addItemToPreviousOutputsList(item.url));
 
-    elements.outputImagesContainer.innerHTML = allImageUrls.map(urlToImageElem).join('');
+    elements.outputImagesContainer.innerHTML = allMediaItems.map(mediaToElem).join('');
 }
 
-function urlToImageElem(imageUrl: string) {
-    return `<a href="${imageUrl}" target="_blank"><img src="${imageUrl}" class="output-image"></a>`;
+function mediaToElem(media: OutputMediaItem) {
+    if (media.isVideo) {
+        return `<video src="${media.url}" class="output-video" controls loop autoplay muted></video>`;
+    }
+    return `<a href="${media.url}" target="_blank"><img src="${media.url}" class="output-image"></a>`;
 }
 
 export function cancelRun() {

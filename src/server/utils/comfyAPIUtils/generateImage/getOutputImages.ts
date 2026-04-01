@@ -1,13 +1,17 @@
 import getHistory from "../getHistory";
 
-async function getOutputImages(promptId: string) {
-    async function generateProxiedImageUrl(filename: string, subfolder: string, folderType: string) {
-        const params = new URLSearchParams({ filename, subfolder, type: folderType });
+export interface OutputMedia {
+    url: string;
+    isVideo: boolean;
+}
 
+async function getOutputImages(promptId: string) {
+    function generateProxiedUrl(filename: string, subfolder: string, folderType: string) {
+        const params = new URLSearchParams({ filename, subfolder, type: folderType });
         return `/comfyui/image?${params.toString()}`;
     }
 
-    const outputImages: Record<string, string[]> = {};
+    const outputMedia: Record<string, OutputMedia[]> = {};
 
     const history = await getHistory(promptId);
 
@@ -15,17 +19,31 @@ async function getOutputImages(promptId: string) {
 
     for (const nodeId in historyOutputs) {
         const nodeOutput = historyOutputs[nodeId];
+
         if (nodeOutput.images) {
-            const imageUrls = await Promise.all(
-                nodeOutput.images.map(async (image) => {
-                    return await generateProxiedImageUrl(image.filename, image.subfolder, image.type);
-                })
-            );
-            outputImages[nodeId] = imageUrls;
+            const mediaItems = nodeOutput.images.map((image) => ({
+                url: generateProxiedUrl(image.filename, image.subfolder, image.type),
+                isVideo: false,
+            }));
+            outputMedia[nodeId] = (outputMedia[nodeId] || []).concat(mediaItems);
+        }
+
+        if (nodeOutput.gifs) {
+            const mediaItems = nodeOutput.gifs.map((gif) => ({
+                url: generateProxiedUrl(gif.filename, gif.subfolder, gif.type),
+                isVideo: isVideoFile(gif.filename),
+            }));
+            outputMedia[nodeId] = (outputMedia[nodeId] || []).concat(mediaItems);
         }
     }
 
-    return outputImages;
+    return outputMedia;
+}
+
+function isVideoFile(filename: string): boolean {
+    const videoExtensions = ['.mp4', '.webm', '.gif', '.avi', '.mov'];
+    const ext = filename.toLowerCase().slice(filename.lastIndexOf('.'));
+    return videoExtensions.includes(ext);
 }
 
 export default getOutputImages;

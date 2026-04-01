@@ -3,6 +3,7 @@ node_modules/
 workflows/*
 !/workflows/converted_workflows_here
 !/workflows/default_comfyui_workflow.json
+!/workflows/wan22_text_to_video.json
 
 /config/default.json
 dist/

@@ -3,6 +3,23 @@ import fs from 'fs';
 import path from 'path';
 import config from 'config';
 
+const EXTENSION_MIME_MAP: Record<string, string> = {
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.avi': 'video/x-msvideo',
+    '.mov': 'video/quicktime',
+};
+
+function getMimeType(filename: string): string {
+    const ext = path.extname(filename).toLowerCase();
+    return EXTENSION_MIME_MAP[ext] || 'application/octet-stream';
+}
+
 async function getImage(filename: string, subfolder: string, type: string) {
     const params = new URLSearchParams({ filename, subfolder, type });
 
@@ -20,7 +37,7 @@ async function getImage(filename: string, subfolder: string, type: string) {
                     return {
                         data: readFile,
                         headers: {
-                            'content-type': 'image/png',
+                            'content-type': getMimeType(filename),
                             'content-length': readFile.length,
                         },
                     };

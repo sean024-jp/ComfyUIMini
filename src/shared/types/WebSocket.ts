@@ -10,4 +10,9 @@ export interface PreviewMessage {
 
 export type TotalImagesMessage = number;
 
-export type FinishGenerationMessage = string[];
+export interface OutputMediaItem {
+    url: string;
+    isVideo: boolean;
+}
+
+export type FinishGenerationMessage = Record<string, OutputMediaItem[]>;

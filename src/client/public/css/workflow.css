@@ -222,10 +222,16 @@ textarea.workflow-input {
     text-decoration: none;
 }
 
-.output-image {
+.output-image,
+.output-video {
     width: 100%;
     border-radius: 0.5rem;
     margin-bottom: 0.5rem;
+}
+
+.previous-output-video {
+    width: 100%;
+    border-radius: 0.25rem;
 }
 
 .previous-outputs-container {

@@ -1,0 +1,241 @@
+{
+  "6": {
+    "inputs": {
+      "text": "A cat walking on the beach, cinematic lighting, high quality, 4k",
+      "clip": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positive Prompt"
+    }
+  },
+  "7": {
+    "inputs": {
+      "text": "blurry, low quality, distorted, watermark, text",
+      "clip": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "10": {
+    "inputs": {
+      "unet_name": "wan2.2_t2v_720p_bf16.safetensors"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "11": {
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn.safetensors",
+      "type": "wan"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP"
+    }
+  },
+  "12": {
+    "inputs": {
+      "vae_name": "wan_2.2_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "13": {
+    "inputs": {
+      "width": 832,
+      "height": 480,
+      "length": 81,
+      "batch_size": 1
+    },
+    "class_type": "EmptyWanVideoLatentVideo",
+    "_meta": {
+      "title": "Empty Wan Video Latent"
+    }
+  },
+  "20": {
+    "inputs": {
+      "seed": 42,
+      "steps": 30,
+      "cfg": 6.0,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "10",
+        0
+      ],
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "13",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "21": {
+    "inputs": {
+      "samples": [
+        "20",
+        0
+      ],
+      "vae": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "22": {
+    "inputs": {
+      "filename_prefix": "Wan22",
+      "fps": 16,
+      "lossless": false,
+      "quality": 85,
+      "method": "default",
+      "images": [
+        "21",
+        0
+      ]
+    },
+    "class_type": "SaveAnimatedWEBP",
+    "_meta": {
+      "title": "Save Animated WEBP"
+    }
+  },
+  "_comfyuimini_meta": {
+    "title": "Wan2.2 Text to Video",
+    "description": "Generate videos from text prompts using the Wan2.2 model. Requires wan2.2_t2v_720p model, umt5_xxl CLIP, and wan_2.2 VAE.",
+    "format_version": "1",
+    "input_options": [
+      {
+        "node_id": "6",
+        "input_name_in_node": "text",
+        "title": "Prompt",
+        "default": "A cat walking on the beach, cinematic lighting, high quality, 4k",
+        "type": "text"
+      },
+      {
+        "node_id": "7",
+        "input_name_in_node": "text",
+        "title": "Negative Prompt",
+        "default": "blurry, low quality, distorted, watermark, text",
+        "type": "text"
+      },
+      {
+        "node_id": "20",
+        "input_name_in_node": "seed",
+        "title": "Seed",
+        "default": "42",
+        "type": "integer",
+        "show_randomise_toggle": true
+      },
+      {
+        "node_id": "20",
+        "input_name_in_node": "steps",
+        "title": "Steps",
+        "default": "30",
+        "type": "integer",
+        "min": "1",
+        "max": "100"
+      },
+      {
+        "node_id": "20",
+        "input_name_in_node": "cfg",
+        "title": "CFG Scale",
+        "default": "6",
+        "type": "float",
+        "min": "1",
+        "max": "20",
+        "step": "0.5"
+      },
+      {
+        "node_id": "20",
+        "input_name_in_node": "sampler_name",
+        "title": "Sampler",
+        "default": "uni_pc",
+        "type": "select",
+        "select_list": "sampler"
+      },
+      {
+        "node_id": "20",
+        "input_name_in_node": "scheduler",
+        "title": "Scheduler",
+        "default": "simple",
+        "type": "select",
+        "select_list": "scheduler"
+      },
+      {
+        "node_id": "20",
+        "input_name_in_node": "denoise",
+        "disabled": true
+      },
+      {
+        "node_id": "13",
+        "input_name_in_node": "width",
+        "title": "Width",
+        "default": "832",
+        "type": "integer",
+        "min": "128",
+        "max": "1920"
+      },
+      {
+        "node_id": "13",
+        "input_name_in_node": "height",
+        "title": "Height",
+        "default": "480",
+        "type": "integer",
+        "min": "128",
+        "max": "1080"
+      },
+      {
+        "node_id": "13",
+        "input_name_in_node": "length",
+        "title": "Frame Count",
+        "default": "81",
+        "type": "integer",
+        "min": "1",
+        "max": "257"
+      },
+      {
+        "node_id": "22",
+        "input_name_in_node": "fps",
+        "title": "FPS",
+        "default": "16",
+        "type": "integer",
+        "min": "1",
+        "max": "60"
+      },
+      {
+        "node_id": "22",
+        "input_name_in_node": "filename_prefix",
+        "disabled": true
+      }
+    ]
+  }
+}

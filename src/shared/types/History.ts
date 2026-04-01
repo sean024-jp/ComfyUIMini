@@ -2,13 +2,14 @@ export interface HistoryResponse {
     [promptId: string]: {
         outputs: {
             [nodeId: string]: {
-                images: ImageInfo[];
+                images?: MediaInfo[];
+                gifs?: MediaInfo[];
             };
         };
     };
 }
 
-export interface ImageInfo {
+export interface MediaInfo {
     filename: string;
     subfolder: string;
     type: 'output' | 'input' | 'temp';
